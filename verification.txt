@@ -1,0 +1,101 @@
+Based on the context of seL4 and the snippet you provided, here is how the verification process works and the answer to the incomplete list of platforms.
+
+  1. How they "Test" (Verify) for Verifiability
+
+  In the context of seL4, they do not "test" in the traditional software engineering sense (e.g., unit tests running inputs and checking outputs). Instead, they
+  use Formal Verification (mathematical proof).
+
+  Here is the mechanism used to verify the configurations starting with X64:
+
+  The Tool: Isabelle/HOL
+  They use Isabelle/HOL, an interactive theorem prover. The specifications are indeed written in Isabelle's logic.
+
+  The Process: Refinement Proof
+  The verification relies on a mathematical concept called Refinement. It proves that the lower-level implementation strictly adheres to the high-level
+  specification.
+
+   1. Abstract Specification (A-Spec): They write a high-level description of what the kernel should do in Isabelle. This describes the system's behavior (e.g.,
+      "if a thread sends a message, the receiver gets it or blocks").
+   2. C Implementation: The actual C source code of the kernel.
+   3. C Parser / AutoCorres: A custom tool reads the C source code and translates it automatically into a logic representation inside Isabelle.
+   4. The Proof: The developers write scripts in Isabelle that mathematically prove that for every possible state and input, the translation of the C code behaves
+      exactly as allowed by the Abstract Specification.
+
+  Specifics for the X64 Configuration
+  Your snippet mentions "C-level functional correctness." This means the proof chain looks like this:
+
+  $$ \text{Abstract Spec} \Leftarrow \text{Refinement Proof} \Leftarrow \text{C Source Code} $$
+
+  Note: On ARMv7 (32-bit), the verification goes deeper, down to the binary assembly level. On X64 (as per your text), it currently stops at verifying the C code
+  is correct against the spec.
+
+  2. Constraints Explained
+  Your snippet lists specific features that are verified (or excluded) for X64:
+
+   * No Fast Path: The "fast path" is highly optimized, complex assembly code used to speed up IPC (Inter-Process Communication). Because this code is complex and
+     written in Assembly, it is excluded from the C-level verification to simplify the proof on X64.
+   * No Hypervisor/VT-x: Hardware virtualization extensions (VT-x) add significant complexity to the machine state. To keep the verification manageable, these
+     features are disabled in the verified configuration.
+
+  3. Completing the List
+
+  Based on the standard seL4 verification status for the X64 architecture, the list of supported platforms is typically very short because the "platform" is
+  generic.
+
+  The missing item completing your sentence is:
+
+  The following seL4 X64 platforms are supported by verification:
+
+   * PC99
+
+  (In the seL4 build system, PC99 refers to the generic standard architecture for x86 PCs, utilizing standard serial ports and memory layouts, rather than a
+  specific embedded board like an Odroid or Raspberry Pi).
+
+> A
+
+✦ I will search for the phrase "supported by verification" in the repository to find the full context of the text you provided.
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  Shell grep -r "supported by verification" . [current working directory /home/prokash/seL4] (Searching for the verification documentation text.)              │
+│                                                                                                                                                                 │
+│ Command exited with code: 1                                                                                                                                     │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✦ I will search for the phrase "verified configurations" in the repository.
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  Shell grep -r "verified configurations" . [current working directory /home/prokash/seL4] (Searching fo
+
+
+
+
+
+I will search for the phrase "verified configurations" in the repository.
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  Shell grep -r "verified configurations" . [current working directory /home/prokash/seL4] (Searching for verified configurations text.)                       │
+│                                                                                                                                                                 │
+│ ./CAVEATS.md:As these are unverified configurations, standard C implementation defects are                                                                      │
+│ ./src/arch/riscv/config.cmake:# In the verified configurations, we additionally define KernelClzNoBuiltin and                                                   │
+│ ./CHANGES.md:* Support added for compiling verified configurations of the kernel with Clang 7.                                                                  │
+│ ./SECURITY.md:For unverified configurations, we want to know about vulnerabilities, so                                                                          │
+│ ./SECURITY.md:Even verified configurations contain some code that is assumed to do the                                                                          │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✦ I will read CAVEATS.md to see if the text matches.
+╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✓  ReadFile CAVEATS.md                                                                                                                                          │
+│                                                                                                                                                                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✦ In the CAVEATS.md file (which I just read from the repository), the list for x64 is explicitly:
+
+   - x64: without VT-x and VT-d, with FPU, no fast path
+     - Platforms: `pc99`
+
+  Since you mentioned "A", you might have been looking for the AArch32 or AArch64 lists which were also in that file. Here they are for your reference:
+
+   - AArch32:
+     - Platforms (non-hyp): sabre, am335x, bcm2837, exynos4, exynos5410, exynos5422, hikey, imx8mm, omap3, tk1, zynq7000, zynqmp
+     - Platforms (hyp): tk1, exynos5, exynos5410
+
+   - AArch64:
+     - Platforms: tx2, bcm2711, hikey, imx8mm, imx8mq, imx93, maaxboard, odroidc2, odroidc4, rockpro64, tqma, tx1, ultra96v2, zynqmp
+
+  The verification proof for these covers the functional behavior of the C code and ensures it is free from defects like buffer overruns or NULL pointer
+  dereferences.
+

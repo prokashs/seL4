@@ -1,0 +1,59 @@
+# Building seL4 Kernel with "Hello World" Application
+
+## 1. Prerequisites
+- **Dependencies**: Installed `git`, `repo`, `python3`, `pip`, `cmake`, `ninja-build`, `qemu-system-x86`, `xorriso`, `grub-mkrescue`.
+- **Python Libraries**: Installed `sh`, `jinja2`, `lxml`, `ply`, `setuptools`, `cmake-format`, `future`, `psutil`, `bs4`, `pyelftools`, `pexpect`, `pyyaml`, `jsonschema`, `pyfdt`, `guardonce`, `aenum`, `sortedcontainers`, `concurrencytest`, `hypothesis`, `python-subunit`, `testtools`, `iso8601`, `ordered-set`.
+
+## 2. Project Setup
+- **Directory**: `~/sel4-tutorials`
+- **Tool**: Used `repo` to fetch the source code manifest.
+  ```bash
+  mkdir -p ~/sel4-tutorials
+  cd ~/sel4-tutorials
+  repo init -u https://github.com/seL4/sel4-tutorials-manifest
+  repo sync
+  ```
+
+## 3. Initialization
+- **Script**: `init` script in the project root.
+- **Command**:
+  ```bash
+  ./init --plat pc99 --tut hello-world --solution
+  ```
+  - `--plat pc99`: Target architecture (x86_64).
+  - `--tut hello-world`: Selects the "Hello World" tutorial.
+  - `--solution`: Generates the solution code (working application) instead of the exercise template.
+
+## 4. Build Process
+- **Build System**: CMake & Ninja.
+- **Command**:
+  ```bash
+  cd hello-world_build  # Directory created by init script
+  ninja
+  ```
+- **Artifacts**:
+  - `images/kernel-x86_64-pc99`: The seL4 kernel.
+  - `images/hello-world-image-x86_64-pc99`: The userland application (Root Task).
+
+## 5. ISO Creation (Bootable Image)
+- **Tool**: `grub-mkrescue`
+- **Process**:
+  1. Created directory structure: `iso_build/boot/grub`
+  2. Copied `hello-world-image-x86_64-pc99` to `iso_build/boot/image.elf`
+  3. Created `iso_build/boot/grub/grub.cfg` with:
+     ```grub
+     set timeout=0
+     set default=0
+     menuentry "seL4 Hello World" {
+         multiboot /boot/image.elf
+         boot
+     }
+     ```
+  4. Generated ISO:
+     ```bash
+     grub-mkrescue -o hello-world.iso iso_build
+     ```
+
+## 6. Deployment
+- **Method**: Copied `hello-world.iso` to Windows Host via SCP.
+- **VMware Setup**: Create a new VM, select "Other 64-bit", and mount the ISO as the CD/DVD drive.

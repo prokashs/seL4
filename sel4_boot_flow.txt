@@ -1,0 +1,19 @@
+# seL4 Kernel Boot Process - Reading Path
+
+1. Assembly Entry: src/arch/x86/64/head.S
+   - Starts at `_start`.
+   - Sets up CPU (64-bit mode), page tables, and stack.
+   - Jumps to `_entry_64` which calls the C function `boot_sys`.
+
+2. C Entry (Architecture Specific): src/arch/x86/kernel/boot_sys.c
+   - Function: `boot_sys`
+   - Parses Multiboot data (memory, ACPI).
+   - Loads the userland ELF (root task).
+   - Calls `schedule()` and `activateThread()` to start execution.
+
+3. Generic Kernel Initialization: src/kernel/boot.c
+   - Logic for creating initial kernel objects (TCBs, CNodes).
+   - Architecture-specific part in `src/arch/x86/kernel/boot.c`.
+
+4. Scheduler and Thread Management: src/kernel/thread.c
+   - Contains `schedule()` and `activateThread()`.
